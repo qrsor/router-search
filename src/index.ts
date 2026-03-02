@@ -10,7 +10,9 @@ import {
   generateJSON,
   RouterResult,
 } from './result-export/exportResults.js';
-import { getConfig, applyLimit, formatLimitInfo } from './utils/config.js';
+import { getConfig, applyLimit, formatLimitInfo, formatProviderInfo } from './utils/config.js';
+import type { PriceResult as AllegroPriceResult } from './scrapers/allegroScraper.js';
+import type { PriceResult as OLXPriceResult } from './scrapers/olxScraper.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +32,8 @@ async function main(): Promise<void> {
 
   // Step 1.5: Apply limit if specified
   routers = applyLimit(routers, config.limit);
-  console.log(`${formatLimitInfo(routers.length, config.limit)}\n`);
+  console.log(`${formatLimitInfo(routers.length, config.limit)}`);
+  console.log(`${formatProviderInfo(config.providers)}\n`);
 
   // Step 2: Initialize progress tracker
   const progress = new ProgressTracker(routers.length, OUTPUT_DIR);
@@ -52,12 +55,19 @@ async function main(): Promise<void> {
     progress.updateProgress(router.name, 'processing');
 
     try {
-      // Scrape both sources
-      const allegroResults = await scrapeAllegro(router.name);
-      await allegroDelay(2000 + Math.random() * 1000);
+      // Scrape only enabled providers
+      let allegroResults: AllegroPriceResult[] = [];
+      let olxResults: OLXPriceResult[] = [];
 
-      const olxResults = await scrapeOLX(router.name);
-      await olxDelay(2000 + Math.random() * 1000);
+      if (config.providers.includes('allegro')) {
+        allegroResults = await scrapeAllegro(router.name);
+        await allegroDelay(2000 + Math.random() * 1000);
+      }
+
+      if (config.providers.includes('olx')) {
+        olxResults = await scrapeOLX(router.name);
+        await olxDelay(2000 + Math.random() * 1000);
+      }
 
       // Find lowest prices
       let lowestPrice = 'N/A';
@@ -67,7 +77,9 @@ async function main(): Promise<void> {
       let olxPrice = 'N/A';
 
       if (allegroResults.length > 0) {
-        const lowest = allegroResults.reduce((min, curr) => (curr.price < min.price ? curr : min));
+        const lowest = allegroResults.reduce((min, curr) =>
+          curr.price < min.price ? curr : min
+        );
         allegroPrice = lowest.price.toFixed(2);
         if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
           lowestPrice = lowest.price.toFixed(2);
@@ -77,7 +89,9 @@ async function main(): Promise<void> {
       }
 
       if (olxResults.length > 0) {
-        const lowest = olxResults.reduce((min, curr) => (curr.price < min.price ? curr : min));
+        const lowest = olxResults.reduce((min, curr) =>
+          curr.price < min.price ? curr : min
+        );
         olxPrice = lowest.price.toFixed(2);
         if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
           lowestPrice = lowest.price.toFixed(2);

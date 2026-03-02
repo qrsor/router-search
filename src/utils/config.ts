@@ -1,14 +1,19 @@
 /**
- * Configuration utility for limiting scraping
+ * Configuration utility for limiting scraping and selecting providers
  * Supports:
  *   - Environment variable: LIMIT=10
  *   - Command-line argument: --limit=10
- *   - Defaults to unlimited (0)
+ *   - Provider variable: PROVIDERS=allegro,olx (default: both)
+ *   - Command-line argument: --providers=allegro (or olx, or allegro,olx)
+ *   - Defaults to unlimited (0) and both providers
  */
+
+export type Provider = 'allegro' | 'olx';
 
 export interface Config {
   limit: number; // 0 = unlimited
   verbose: boolean;
+  providers: Provider[]; // which providers to use
 }
 
 export function getConfig(): Config {
@@ -33,9 +38,31 @@ export function getConfig(): Config {
 
   const verbose = process.argv.includes('--verbose') || process.env.VERBOSE === 'true';
 
+  // Get providers
+  const argProviders = process.argv
+    .find(arg => arg.startsWith('--providers='))
+    ?.split('=')[1];
+  const envProviders = process.env.PROVIDERS;
+
+  let providers: Provider[] = ['allegro', 'olx']; // default: both
+  const providerString = argProviders || envProviders;
+
+  if (providerString) {
+    const parsed = providerString
+      .toLowerCase()
+      .split(',')
+      .map(p => p.trim())
+      .filter((p): p is Provider => p === 'allegro' || p === 'olx');
+
+    if (parsed.length > 0) {
+      providers = parsed;
+    }
+  }
+
   return {
     limit,
     verbose,
+    providers,
   };
 }
 
@@ -52,5 +79,9 @@ export function formatLimitInfo(total: number, limit: number): string {
   }
   const count = Math.min(limit, total);
   return `Processing ${count} of ${total} items (--limit=${limit})`;
+}
+
+export function formatProviderInfo(providers: Provider[]): string {
+  return `Using providers: ${providers.join(', ').toUpperCase()}`;
 }
 

@@ -8,7 +8,7 @@ import {
   generateJSON,
   RouterResult,
 } from './result-export/exportResults.js';
-import { getConfig, applyLimit, formatLimitInfo } from './utils/config.js';
+import { getConfig, applyLimit, formatLimitInfo, formatProviderInfo } from './utils/config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -74,7 +74,8 @@ async function main(): Promise<void> {
 
   // Step 1.5: Apply limit if specified
   let demoData = applyLimit(DEMO_DATA, config.limit);
-  console.log(`${formatLimitInfo(demoData.length, config.limit)}\n`);
+  console.log(`${formatLimitInfo(demoData.length, config.limit)}`);
+  console.log(`${formatProviderInfo(config.providers)}\n`);
 
   // Step 2: Initialize progress tracker
   const progress = new ProgressTracker(demoData.length, OUTPUT_DIR);
