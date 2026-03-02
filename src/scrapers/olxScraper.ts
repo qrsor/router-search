@@ -9,16 +9,7 @@ export interface PriceResult {
   source: 'OLX';
 }
 
-const OLX_BASE_URL = 'https://www.olx.pl/d/elektronika/komputery/routery';
-const USER_AGENTS = [
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
-  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36',
-];
-
-function getRandomUserAgent(): string {
-  return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
-}
+const OLX_BASE_URL = 'https://www.olx.pl/elektronika/komputery/urzadzenia-sieciowe/routery/q-';
 
 function parsePrice(priceText: string): number | null {
   const cleanPrice = priceText.replace(/[^\d,.]/g, '').replace(',', '.');
@@ -35,17 +26,26 @@ function formatOLXLink(link: string | undefined): string {
 
 export async function scrapeOLX(routerName: string): Promise<PriceResult[]> {
   try {
-    const searchQuery = routerName;
-    const url = `${OLX_BASE_URL}?search[text]=${encodeURIComponent(searchQuery)}`;
+    const searchQuery = routerName.toLowerCase().replace(/\s+/g, '-');
+    const url = `${OLX_BASE_URL}${encodeURIComponent(searchQuery)}/`;
 
     const response = await axios.get(url, {
       headers: {
-        'User-Agent': getRandomUserAgent(),
-        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.5',
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Encoding': 'gzip, deflate, br',
+        DNT: '1',
+        Connection: 'keep-alive',
+        'Upgrade-Insecure-Requests': '1',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Cache-Control': 'max-age=0',
         Referer: 'https://www.olx.pl/',
       },
-      timeout: 10000,
+      timeout: 15000,
     });
 
     const $ = cheerio.load(response.data);
