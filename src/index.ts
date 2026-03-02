@@ -4,7 +4,12 @@ import { parseRoutersFromCSV } from './utils/csvParser.js';
 import { scrapeAllegro, delay as allegroDelay } from './scrapers/allegroScraper.js';
 import { scrapeOLX, delay as olxDelay } from './scrapers/olxScraper.js';
 import { ProgressTracker } from './utils/progressTracker.js';
-import { generateHTMLTable, generateCSV, generateJSON, RouterResult } from './result-export/exportResults.js';
+import {
+  generateHTMLTable,
+  generateCSV,
+  generateJSON,
+  RouterResult,
+} from './result-export/exportResults.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,9 +60,7 @@ async function main(): Promise<void> {
       let olxPrice = 'N/A';
 
       if (allegroResults.length > 0) {
-        const lowest = allegroResults.reduce((min, curr) =>
-          curr.price < min.price ? curr : min
-        );
+        const lowest = allegroResults.reduce((min, curr) => (curr.price < min.price ? curr : min));
         allegroPrice = lowest.price.toFixed(2);
         if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
           lowestPrice = lowest.price.toFixed(2);
@@ -67,9 +70,7 @@ async function main(): Promise<void> {
       }
 
       if (olxResults.length > 0) {
-        const lowest = olxResults.reduce((min, curr) =>
-          curr.price < min.price ? curr : min
-        );
+        const lowest = olxResults.reduce((min, curr) => (curr.price < min.price ? curr : min));
         olxPrice = lowest.price.toFixed(2);
         if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
           lowestPrice = lowest.price.toFixed(2);
@@ -84,12 +85,11 @@ async function main(): Promise<void> {
         lowestSource,
         lowestLink,
         allegroPrice,
-        olxPrice
+        olxPrice,
       });
 
       const status = lowestPrice !== 'N/A' ? 'success' : 'notfound';
       progress.updateProgress(router.name, status);
-
     } catch (error) {
       if (error instanceof Error) {
         console.error(`Error processing ${router.name}: ${error.message}`);
@@ -100,7 +100,7 @@ async function main(): Promise<void> {
         lowestSource: '',
         lowestLink: '',
         allegroPrice: 'N/A',
-        olxPrice: 'N/A'
+        olxPrice: 'N/A',
       });
       progress.updateProgress(router.name, 'error');
     }
@@ -125,8 +125,7 @@ async function main(): Promise<void> {
   console.log(`\nTo view HTML report, open: ${htmlPath}`);
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error('Fatal error:', error);
   process.exit(1);
 });
-

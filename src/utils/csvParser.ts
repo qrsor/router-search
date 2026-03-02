@@ -7,6 +7,12 @@ export interface Router {
   model: string;
 }
 
+interface CSVRow {
+  Brand?: string;
+  Model?: string;
+  [key: string]: string | undefined;
+}
+
 export async function parseRoutersFromCSV(csvPath: string): Promise<Router[]> {
   const routers: Router[] = [];
   const seenRouters = new Set<string>();
@@ -14,7 +20,7 @@ export async function parseRoutersFromCSV(csvPath: string): Promise<Router[]> {
   return new Promise((resolve, reject) => {
     fs.createReadStream(csvPath)
       .pipe(csv())
-      .on('data', (row: any) => {
+      .on('data', (row: CSVRow) => {
         // Extract brand and model, skip duplicates
         if (row.Brand && row.Model) {
           const routerName = `${row.Brand} ${row.Model}`;
@@ -23,7 +29,7 @@ export async function parseRoutersFromCSV(csvPath: string): Promise<Router[]> {
             routers.push({
               name: routerName,
               brand: row.Brand,
-              model: row.Model
+              model: row.Model,
             });
           }
         }
@@ -34,4 +40,3 @@ export async function parseRoutersFromCSV(csvPath: string): Promise<Router[]> {
       .on('error', reject);
   });
 }
-

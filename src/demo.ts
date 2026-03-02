@@ -2,7 +2,12 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { parseRoutersFromCSV } from './utils/csvParser.js';
 import { ProgressTracker } from './utils/progressTracker.js';
-import { generateHTMLTable, generateCSV, generateJSON, RouterResult } from './result-export/exportResults.js';
+import {
+  generateHTMLTable,
+  generateCSV,
+  generateJSON,
+  RouterResult,
+} from './result-export/exportResults.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,11 +17,46 @@ const OUTPUT_DIR = path.join(__dirname, '..', 'output');
 
 // Demo data for testing without actual scraping
 const DEMO_DATA: RouterResult[] = [
-  { routerName: 'ASUS RT-AX59U', lowestPrice: '249.99', lowestSource: 'Allegro', lowestLink: 'https://allegro.pl/example1', allegroPrice: '249.99', olxPrice: '289.99' },
-  { routerName: 'TP-Link Archer AX80', lowestPrice: '199.99', lowestSource: 'OLX', lowestLink: 'https://olx.pl/example1', allegroPrice: '229.99', olxPrice: '199.99' },
-  { routerName: 'Linksys E8450', lowestPrice: '379.99', lowestSource: 'Allegro', lowestLink: 'https://allegro.pl/example2', allegroPrice: '379.99', olxPrice: '399.99' },
-  { routerName: 'NETGEAR RAX120', lowestPrice: '649.99', lowestSource: 'Allegro', lowestLink: 'https://allegro.pl/example3', allegroPrice: '649.99', olxPrice: 'N/A' },
-  { routerName: 'GL.iNet GL-MT3000', lowestPrice: 'N/A', lowestSource: '', lowestLink: '', allegroPrice: 'N/A', olxPrice: 'N/A' },
+  {
+    routerName: 'ASUS RT-AX59U',
+    lowestPrice: '249.99',
+    lowestSource: 'Allegro',
+    lowestLink: 'https://allegro.pl/example1',
+    allegroPrice: '249.99',
+    olxPrice: '289.99',
+  },
+  {
+    routerName: 'TP-Link Archer AX80',
+    lowestPrice: '199.99',
+    lowestSource: 'OLX',
+    lowestLink: 'https://olx.pl/example1',
+    allegroPrice: '229.99',
+    olxPrice: '199.99',
+  },
+  {
+    routerName: 'Linksys E8450',
+    lowestPrice: '379.99',
+    lowestSource: 'Allegro',
+    lowestLink: 'https://allegro.pl/example2',
+    allegroPrice: '379.99',
+    olxPrice: '399.99',
+  },
+  {
+    routerName: 'NETGEAR RAX120',
+    lowestPrice: '649.99',
+    lowestSource: 'Allegro',
+    lowestLink: 'https://allegro.pl/example3',
+    allegroPrice: '649.99',
+    olxPrice: 'N/A',
+  },
+  {
+    routerName: 'GL.iNet GL-MT3000',
+    lowestPrice: 'N/A',
+    lowestSource: '',
+    lowestLink: '',
+    allegroPrice: 'N/A',
+    olxPrice: 'N/A',
+  },
 ];
 
 async function main(): Promise<void> {
@@ -37,7 +77,7 @@ async function main(): Promise<void> {
 
   for (const demoItem of DEMO_DATA) {
     // Simulate processing time
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     results.push(demoItem);
 
@@ -65,8 +105,7 @@ async function main(): Promise<void> {
   console.log('\nTo run real scraping, use: npm start');
 }
 
-main().catch(error => {
+main().catch((error) => {
   console.error('Fatal error:', error);
   process.exit(1);
 });
-

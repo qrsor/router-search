@@ -29,14 +29,20 @@ export class ProgressTracker {
       fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    fs.writeFileSync(this.logFile, `[${this.getTimestamp()}] Starting scrape of ${totalItems} routers\n`);
+    fs.writeFileSync(
+      this.logFile,
+      `[${this.getTimestamp()}] Starting scrape of ${totalItems} routers\n`
+    );
   }
 
   private getTimestamp(): string {
     return new Date().toISOString();
   }
 
-  public updateProgress(item: string, status: 'processing' | 'success' | 'error' | 'notfound' = 'processing'): void {
+  public updateProgress(
+    item: string,
+    status: 'processing' | 'success' | 'error' | 'notfound' = 'processing'
+  ): void {
     this.processedItems++;
     const percentage = ((this.processedItems / this.totalItems) * 100).toFixed(1);
     const elapsed = this.getElapsedTime();
@@ -81,8 +87,7 @@ export class ProgressTracker {
       failed: this.failedItems.length,
       successRate: parseFloat(successRate),
       totalTime: totalTime,
-      failedItems: this.failedItems
+      failedItems: this.failedItems,
     };
   }
 }
-

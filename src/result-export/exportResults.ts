@@ -46,8 +46,8 @@ export function generateHTMLTable(results: RouterResult[], outputDir: string = '
     <h1>🔍 Router Price Comparison - Allegro.pl & OLX.pl</h1>
     <div class="summary">
         <p><strong>Total Routers:</strong> ${sorted.length}</p>
-        <p><strong>Found Prices:</strong> ${sorted.filter(r => r.lowestPrice !== 'N/A').length}</p>
-        <p><strong>Not Found:</strong> ${sorted.filter(r => r.lowestPrice === 'N/A').length}</p>
+        <p><strong>Found Prices:</strong> ${sorted.filter((r) => r.lowestPrice !== 'N/A').length}</p>
+        <p><strong>Not Found:</strong> ${sorted.filter((r) => r.lowestPrice === 'N/A').length}</p>
         <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
     </div>
     
@@ -66,14 +66,18 @@ export function generateHTMLTable(results: RouterResult[], outputDir: string = '
             </tr>
         </thead>
         <tbody>
-${sorted.map(result => `
+${sorted
+  .map(
+    (result) => `
             <tr>
                 <td>${result.routerName}</td>
                 <td class="${result.lowestPrice === 'N/A' ? 'na' : 'price'}">${result.lowestPrice}</td>
                 <td>${result.lowestSource || '-'}</td>
                 <td>${result.lowestLink ? `<a href="${result.lowestLink}" target="_blank">View Offer →</a>` : 'N/A'}</td>
             </tr>
-`).join('')}
+`
+  )
+  .join('')}
         </tbody>
     </table>
 
@@ -117,14 +121,17 @@ ${sorted.map(result => `
   return htmlPath;
 }
 
-export function generateCSV(results: RouterResult[], outputDir: string = './output'): string | null {
-  const csvData = results.map(r => ({
+export function generateCSV(
+  results: RouterResult[],
+  outputDir: string = './output'
+): string | null {
+  const csvData = results.map((r) => ({
     'Router Model': r.routerName,
     'Lowest Price (PLN)': r.lowestPrice,
-    'Source': r.lowestSource || 'N/A',
+    Source: r.lowestSource || 'N/A',
     'Product Link': r.lowestLink || 'N/A',
     'Allegro Price': r.allegroPrice || 'N/A',
-    'OLX Price': r.olxPrice || 'N/A'
+    'OLX Price': r.olxPrice || 'N/A',
   }));
 
   try {
@@ -148,4 +155,3 @@ export function generateJSON(results: RouterResult[], outputDir: string = './out
   console.log(`JSON report saved to: ${jsonPath}`);
   return jsonPath;
 }
-

@@ -1,0 +1,6 @@
+node_modules
+dist
+output
+*.d.ts
+*.map
+package-lock.json
