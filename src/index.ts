@@ -75,7 +75,7 @@ async function main(): Promise<void> {
 
       if (config.providers.includes('allegro')) {
         allegroResults = await scrapeAllegro(router.name);
-        await allegroDelay(2000 + Math.random() * 1000);
+        await allegroDelay(3000 + Math.random() * 2000); // Increased delay: 3-5 seconds
       }
 
       if (config.providers.includes('olx')) {
