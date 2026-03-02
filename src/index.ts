@@ -1,18 +1,18 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseRoutersFromCSV } from './csvParser.js';
-import { scrapeAllegro, delay as allegroDelay } from './allegroScraper.js';
-import { scrapeOLX, delay as olxDelay } from './olxScraper.js';
-import { ProgressTracker } from './progress.js';
-import { generateHTMLTable, generateCSV, generateJSON } from './exportResults.js';
+import { parseRoutersFromCSV } from './utils/csvParser.js';
+import { scrapeAllegro, delay as allegroDelay } from './scrapers/allegroScraper.js';
+import { scrapeOLX, delay as olxDelay } from './scrapers/olxScraper.js';
+import { ProgressTracker } from './utils/progressTracker.js';
+import { generateHTMLTable, generateCSV, generateJSON, RouterResult } from './result-export/exportResults.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const CSV_PATH = path.join(__dirname, 'OpenWrt_ToH_filtered.csv');
-const OUTPUT_DIR = path.join(__dirname, 'output');
+const CSV_PATH = path.join(__dirname, '..', 'OpenWrt_ToH_filtered.csv');
+const OUTPUT_DIR = path.join(__dirname, '..', 'output');
 
-async function main() {
+async function main(): Promise<void> {
   console.log('🚀 Starting Router Price Scraper...\n');
 
   // Step 1: Parse CSV
@@ -24,15 +24,15 @@ async function main() {
   const progress = new ProgressTracker(routers.length, OUTPUT_DIR);
 
   // Step 3: Scrape prices
-  const results = [];
-  const seenRouters = new Set();
+  const results: RouterResult[] = [];
+  const seenRouters = new Set<string>();
 
   for (const router of routers) {
     const routerKey = `${router.brand}|${router.model}`;
 
     // Skip if we already scraped this exact model
     if (seenRouters.has(routerKey)) {
-      progress.updateProgress(router.name, 'skipped');
+      progress.updateProgress(router.name, 'processing');
       continue;
     }
     seenRouters.add(routerKey);
@@ -42,10 +42,10 @@ async function main() {
     try {
       // Scrape both sources
       const allegroResults = await scrapeAllegro(router.name);
-      await allegroDelay(2000 + Math.random() * 1000); // 2-3 second delay
+      await allegroDelay(2000 + Math.random() * 1000);
 
       const olxResults = await scrapeOLX(router.name);
-      await olxDelay(2000 + Math.random() * 1000); // 2-3 second delay
+      await olxDelay(2000 + Math.random() * 1000);
 
       // Find lowest prices
       let lowestPrice = 'N/A';
@@ -91,7 +91,9 @@ async function main() {
       progress.updateProgress(router.name, status);
 
     } catch (error) {
-      console.error(`Error processing ${router.name}:`, error.message);
+      if (error instanceof Error) {
+        console.error(`Error processing ${router.name}: ${error.message}`);
+      }
       results.push({
         routerName: router.name,
         lowestPrice: 'N/A',
@@ -117,7 +119,7 @@ async function main() {
   console.log(`📁 Output folder: ${OUTPUT_DIR}`);
   console.log(`📊 Reports generated:`);
   console.log(`  - HTML: ${path.basename(htmlPath)}`);
-  console.log(`  - CSV: ${path.basename(csvPath)}`);
+  if (csvPath) console.log(`  - CSV: ${path.basename(csvPath)}`);
   console.log(`  - JSON: ${path.basename(jsonPath)}`);
   console.log(`  - Log: scraping-progress.log`);
   console.log(`\nTo view HTML report, open: ${htmlPath}`);

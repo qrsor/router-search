@@ -2,12 +2,14 @@
   "name": "router-price-scraper",
   "version": "1.0.0",
   "description": "Web scraper to find lowest router prices on Allegro.pl and OLX.pl",
-  "main": "index.js",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "start": "node index.js",
-    "demo": "node demo.js",
-    "scrape": "node index.js"
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "demo": "node dist/demo.js",
+    "scrape": "npm run build && npm start",
+    "dev": "ts-node src/index.ts"
   },
   "dependencies": {
     "axios": "^1.6.0",
@@ -15,8 +17,11 @@
     "csv-parser": "^3.0.0",
     "json2csv": "^5.0.7"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/cheerio": "^0.22.35",
+    "@types/json2csv": "^5.0.7",
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.3.3"
+  }
 }
-
-
-

@@ -1,17 +1,17 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseRoutersFromCSV } from './csvParser.js';
-import { ProgressTracker } from './progress.js';
-import { generateHTMLTable, generateCSV, generateJSON } from './exportResults.js';
+import { parseRoutersFromCSV } from './utils/csvParser.js';
+import { ProgressTracker } from './utils/progressTracker.js';
+import { generateHTMLTable, generateCSV, generateJSON, RouterResult } from './result-export/exportResults.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const CSV_PATH = path.join(__dirname, 'OpenWrt_ToH_filtered.csv');
-const OUTPUT_DIR = path.join(__dirname, 'output');
+const CSV_PATH = path.join(__dirname, '..', 'OpenWrt_ToH_filtered.csv');
+const OUTPUT_DIR = path.join(__dirname, '..', 'output');
 
 // Demo data for testing without actual scraping
-const DEMO_DATA = [
+const DEMO_DATA: RouterResult[] = [
   { routerName: 'ASUS RT-AX59U', lowestPrice: '249.99', lowestSource: 'Allegro', lowestLink: 'https://allegro.pl/example1', allegroPrice: '249.99', olxPrice: '289.99' },
   { routerName: 'TP-Link Archer AX80', lowestPrice: '199.99', lowestSource: 'OLX', lowestLink: 'https://olx.pl/example1', allegroPrice: '229.99', olxPrice: '199.99' },
   { routerName: 'Linksys E8450', lowestPrice: '379.99', lowestSource: 'Allegro', lowestLink: 'https://allegro.pl/example2', allegroPrice: '379.99', olxPrice: '399.99' },
@@ -19,7 +19,7 @@ const DEMO_DATA = [
   { routerName: 'GL.iNet GL-MT3000', lowestPrice: 'N/A', lowestSource: '', lowestLink: '', allegroPrice: 'N/A', olxPrice: 'N/A' },
 ];
 
-async function main() {
+async function main(): Promise<void> {
   console.log('🚀 Router Price Scraper - DEMO MODE\n');
   console.log('⚠️  This is a demo showing progress tracking capabilities.');
   console.log('📝 Real scraping would query Allegro.pl and OLX.pl\n');
@@ -33,7 +33,7 @@ async function main() {
   const progress = new ProgressTracker(DEMO_DATA.length, OUTPUT_DIR);
 
   // Step 3: Simulate scraping with demo data
-  const results = [];
+  const results: RouterResult[] = [];
 
   for (const demoItem of DEMO_DATA) {
     // Simulate processing time
@@ -58,7 +58,7 @@ async function main() {
   console.log(`📁 Output folder: ${OUTPUT_DIR}`);
   console.log(`📊 Reports generated:`);
   console.log(`  - HTML: ${path.basename(htmlPath)}`);
-  console.log(`  - CSV: ${path.basename(csvPath)}`);
+  if (csvPath) console.log(`  - CSV: ${path.basename(csvPath)}`);
   console.log(`  - JSON: ${path.basename(jsonPath)}`);
   console.log(`  - Log: scraping-progress.log`);
   console.log(`\nTo view HTML report, open: ${htmlPath}`);

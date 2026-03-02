@@ -2,8 +2,16 @@ import fs from 'fs';
 import path from 'path';
 import { Parser } from 'json2csv';
 
-export function generateHTMLTable(results, outputDir = './output') {
-  // Sort results by lowest price
+export interface RouterResult {
+  routerName: string;
+  lowestPrice: string;
+  lowestSource: string;
+  lowestLink: string;
+  allegroPrice: string;
+  olxPrice: string;
+}
+
+export function generateHTMLTable(results: RouterResult[], outputDir: string = './output'): string {
   const sorted = results.sort((a, b) => {
     const priceA = a.lowestPrice === 'N/A' ? Infinity : parseFloat(a.lowestPrice);
     const priceB = b.lowestPrice === 'N/A' ? Infinity : parseFloat(b.lowestPrice);
@@ -109,7 +117,7 @@ ${sorted.map(result => `
   return htmlPath;
 }
 
-export function generateCSV(results, outputDir = './output') {
+export function generateCSV(results: RouterResult[], outputDir: string = './output'): string | null {
   const csvData = results.map(r => ({
     'Router Model': r.routerName,
     'Lowest Price (PLN)': r.lowestPrice,
@@ -127,12 +135,14 @@ export function generateCSV(results, outputDir = './output') {
     console.log(`CSV report saved to: ${csvPath}`);
     return csvPath;
   } catch (error) {
-    console.error('Error generating CSV:', error.message);
+    if (error instanceof Error) {
+      console.error('Error generating CSV:', error.message);
+    }
     return null;
   }
 }
 
-export function generateJSON(results, outputDir = './output') {
+export function generateJSON(results: RouterResult[], outputDir: string = './output'): string {
   const jsonPath = path.join(outputDir, 'router-prices.json');
   fs.writeFileSync(jsonPath, JSON.stringify(results, null, 2));
   console.log(`JSON report saved to: ${jsonPath}`);

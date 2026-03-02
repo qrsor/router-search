@@ -1,7 +1,10 @@
 node_modules/
 output/
+dist/
 .env
 .DS_Store
 *.log
 .idea/
 .vscode/
+*.d.ts
+*.map

@@ -1,5 +1,13 @@
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import * as cheerio from 'cheerio';
+
+export interface PriceResult {
+  title: string;
+  price: number;
+  priceText: string;
+  link: string;
+  source: 'Allegro';
+}
 
 const ALLEGRO_BASE_URL = 'https://allegro.pl/listing';
 const USER_AGENTS = [
@@ -8,11 +16,20 @@ const USER_AGENTS = [
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36'
 ];
 
-function getRandomUserAgent() {
+function getRandomUserAgent(): string {
   return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
 }
 
-export async function scrapeAllegro(routerName) {
+function parsePrice(priceText: string): number | null {
+  const cleanPrice = priceText
+    .replace(/[^\d,\.]/g, '')
+    .replace(',', '.');
+
+  const price = parseFloat(cleanPrice);
+  return isNaN(price) ? null : price;
+}
+
+export async function scrapeAllegro(routerName: string): Promise<PriceResult[]> {
   try {
     const searchQuery = `${routerName} router`;
     const url = `${ALLEGRO_BASE_URL}?string=${encodeURIComponent(searchQuery)}`;
@@ -28,9 +45,8 @@ export async function scrapeAllegro(routerName) {
     });
 
     const $ = cheerio.load(response.data);
-    const results = [];
+    const results: PriceResult[] = [];
 
-    // Parse Allegro search results
     $('article[data-testid="listing-item"]').each((_, elem) => {
       const title = $(elem).find('a[data-testid="listing-item-title"]').text().trim();
       const priceText = $(elem).find('span[data-testid="price"]').text().trim();
@@ -52,22 +68,14 @@ export async function scrapeAllegro(routerName) {
 
     return results;
   } catch (error) {
-    console.error(`Allegro scraping error for ${routerName}:`, error.message);
+    if (error instanceof Error) {
+      console.error(`Allegro scraping error for ${routerName}: ${error.message}`);
+    }
     return [];
   }
 }
 
-function parsePrice(priceText) {
-  // Remove PLN symbol, spaces, and convert to number
-  const cleanPrice = priceText
-    .replace(/[^\d,\.]/g, '')
-    .replace(',', '.');
-
-  const price = parseFloat(cleanPrice);
-  return isNaN(price) ? null : price;
-}
-
-export function delay(ms) {
+export function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
