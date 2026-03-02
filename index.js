@@ -1,0 +1,130 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { parseRoutersFromCSV } from './csvParser.js';
+import { scrapeAllegro, delay as allegroDelay } from './allegroScraper.js';
+import { scrapeOLX, delay as olxDelay } from './olxScraper.js';
+import { ProgressTracker } from './progress.js';
+import { generateHTMLTable, generateCSV, generateJSON } from './exportResults.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const CSV_PATH = path.join(__dirname, 'OpenWrt_ToH_filtered.csv');
+const OUTPUT_DIR = path.join(__dirname, 'output');
+
+async function main() {
+  console.log('🚀 Starting Router Price Scraper...\n');
+
+  // Step 1: Parse CSV
+  console.log('📖 Reading CSV file...');
+  const routers = await parseRoutersFromCSV(CSV_PATH);
+  console.log(`✓ Found ${routers.length} unique routers\n`);
+
+  // Step 2: Initialize progress tracker
+  const progress = new ProgressTracker(routers.length, OUTPUT_DIR);
+
+  // Step 3: Scrape prices
+  const results = [];
+  const seenRouters = new Set();
+
+  for (const router of routers) {
+    const routerKey = `${router.brand}|${router.model}`;
+
+    // Skip if we already scraped this exact model
+    if (seenRouters.has(routerKey)) {
+      progress.updateProgress(router.name, 'skipped');
+      continue;
+    }
+    seenRouters.add(routerKey);
+
+    progress.updateProgress(router.name, 'processing');
+
+    try {
+      // Scrape both sources
+      const allegroResults = await scrapeAllegro(router.name);
+      await allegroDelay(2000 + Math.random() * 1000); // 2-3 second delay
+
+      const olxResults = await scrapeOLX(router.name);
+      await olxDelay(2000 + Math.random() * 1000); // 2-3 second delay
+
+      // Find lowest prices
+      let lowestPrice = 'N/A';
+      let lowestSource = '';
+      let lowestLink = '';
+      let allegroPrice = 'N/A';
+      let olxPrice = 'N/A';
+
+      if (allegroResults.length > 0) {
+        const lowest = allegroResults.reduce((min, curr) =>
+          curr.price < min.price ? curr : min
+        );
+        allegroPrice = lowest.price.toFixed(2);
+        if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
+          lowestPrice = lowest.price.toFixed(2);
+          lowestSource = 'Allegro';
+          lowestLink = lowest.link;
+        }
+      }
+
+      if (olxResults.length > 0) {
+        const lowest = olxResults.reduce((min, curr) =>
+          curr.price < min.price ? curr : min
+        );
+        olxPrice = lowest.price.toFixed(2);
+        if (lowestPrice === 'N/A' || lowest.price < parseFloat(lowestPrice || '999999')) {
+          lowestPrice = lowest.price.toFixed(2);
+          lowestSource = 'OLX';
+          lowestLink = lowest.link;
+        }
+      }
+
+      results.push({
+        routerName: router.name,
+        lowestPrice,
+        lowestSource,
+        lowestLink,
+        allegroPrice,
+        olxPrice
+      });
+
+      const status = lowestPrice !== 'N/A' ? 'success' : 'notfound';
+      progress.updateProgress(router.name, status);
+
+    } catch (error) {
+      console.error(`Error processing ${router.name}:`, error.message);
+      results.push({
+        routerName: router.name,
+        lowestPrice: 'N/A',
+        lowestSource: '',
+        lowestLink: '',
+        allegroPrice: 'N/A',
+        olxPrice: 'N/A'
+      });
+      progress.updateProgress(router.name, 'error');
+    }
+  }
+
+  // Step 4: Complete and log summary
+  const summary = progress.complete();
+  console.log('\n📊 Export Results:');
+
+  // Step 5: Generate reports
+  const htmlPath = generateHTMLTable(results, OUTPUT_DIR);
+  const csvPath = generateCSV(results, OUTPUT_DIR);
+  const jsonPath = generateJSON(results, OUTPUT_DIR);
+
+  console.log('\n✅ Scraping Complete!');
+  console.log(`📁 Output folder: ${OUTPUT_DIR}`);
+  console.log(`📊 Reports generated:`);
+  console.log(`  - HTML: ${path.basename(htmlPath)}`);
+  console.log(`  - CSV: ${path.basename(csvPath)}`);
+  console.log(`  - JSON: ${path.basename(jsonPath)}`);
+  console.log(`  - Log: scraping-progress.log`);
+  console.log(`\nTo view HTML report, open: ${htmlPath}`);
+}
+
+main().catch(error => {
+  console.error('Fatal error:', error);
+  process.exit(1);
+});
+
