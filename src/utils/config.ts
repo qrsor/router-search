@@ -5,6 +5,8 @@
  *   - Command-line argument: --limit=10
  *   - Provider variable: PROVIDERS=allegro,olx (default: both)
  *   - Command-line argument: --providers=allegro (or olx, or allegro,olx)
+ *   - Resume variable: RESUME=true (default: true - skip already scraped)
+ *   - Command-line argument: --no-resume (disable resume, start fresh)
  *   - Defaults to unlimited (0) and both providers
  */
 
@@ -14,6 +16,7 @@ export interface Config {
   limit: number; // 0 = unlimited
   verbose: boolean;
   providers: Provider[]; // which providers to use
+  resume: boolean; // skip already scraped routers
 }
 
 export function getConfig(): Config {
@@ -59,10 +62,15 @@ export function getConfig(): Config {
     }
   }
 
+  // Get resume setting (enabled by default)
+  const resume =
+    !process.argv.includes('--no-resume') && process.env.RESUME !== 'false';
+
   return {
     limit,
     verbose,
     providers,
+    resume,
   };
 }
 
