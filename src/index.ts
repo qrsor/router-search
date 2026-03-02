@@ -10,6 +10,7 @@ import {
   generateJSON,
   RouterResult,
 } from './result-export/exportResults.js';
+import { getConfig, applyLimit, formatLimitInfo } from './utils/config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,12 +19,18 @@ const CSV_PATH = path.join(__dirname, '..', 'OpenWrt_ToH_filtered.csv');
 const OUTPUT_DIR = path.join(__dirname, '..', 'output');
 
 async function main(): Promise<void> {
+  const config = getConfig();
+
   console.log('🚀 Starting Router Price Scraper...\n');
 
   // Step 1: Parse CSV
   console.log('📖 Reading CSV file...');
-  const routers = await parseRoutersFromCSV(CSV_PATH);
-  console.log(`✓ Found ${routers.length} unique routers\n`);
+  let routers = await parseRoutersFromCSV(CSV_PATH);
+  console.log(`✓ Found ${routers.length} unique routers`);
+
+  // Step 1.5: Apply limit if specified
+  routers = applyLimit(routers, config.limit);
+  console.log(`${formatLimitInfo(routers.length, config.limit)}\n`);
 
   // Step 2: Initialize progress tracker
   const progress = new ProgressTracker(routers.length, OUTPUT_DIR);

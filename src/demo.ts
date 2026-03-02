@@ -8,6 +8,7 @@ import {
   generateJSON,
   RouterResult,
 } from './result-export/exportResults.js';
+import { getConfig, applyLimit, formatLimitInfo } from './utils/config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -60,6 +61,8 @@ const DEMO_DATA: RouterResult[] = [
 ];
 
 async function main(): Promise<void> {
+  const config = getConfig();
+
   console.log('🚀 Router Price Scraper - DEMO MODE\n');
   console.log('⚠️  This is a demo showing progress tracking capabilities.');
   console.log('📝 Real scraping would query Allegro.pl and OLX.pl\n');
@@ -67,15 +70,19 @@ async function main(): Promise<void> {
   // Step 1: Parse CSV
   console.log('📖 Reading CSV file...');
   const routers = await parseRoutersFromCSV(CSV_PATH);
-  console.log(`✓ Found ${routers.length} unique routers\n`);
+  console.log(`✓ Found ${routers.length} unique routers`);
+
+  // Step 1.5: Apply limit if specified
+  let demoData = applyLimit(DEMO_DATA, config.limit);
+  console.log(`${formatLimitInfo(demoData.length, config.limit)}\n`);
 
   // Step 2: Initialize progress tracker
-  const progress = new ProgressTracker(DEMO_DATA.length, OUTPUT_DIR);
+  const progress = new ProgressTracker(demoData.length, OUTPUT_DIR);
 
   // Step 3: Simulate scraping with demo data
   const results: RouterResult[] = [];
 
-  for (const demoItem of DEMO_DATA) {
+  for (const demoItem of demoData) {
     // Simulate processing time
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
